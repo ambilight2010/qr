@@ -1,30 +1,47 @@
 import { defineConfig } from 'vite'
-import { createHtmlPlugin } from 'vite-plugin-html'
-import { minify } from 'terser'
 import { readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { minify as minifyHTML } from 'html-minifier-terser'
 
 export default defineConfig({
+  base: './',
   root: 'src',
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    reportCompressedSize: false,
+    rollupOptions: {
+      input: path.resolve(__dirname, 'src/index.html'),
+      output: {
+        assetFileNames: 'assets/[name]-[hash][extname]',
+        chunkFileNames: 'assets/[name]-[hash].js',
+        entryFileNames: 'assets/[name]-[hash].js',
+      }
+    }
+  },
   plugins: [
-    createHtmlPlugin({
-      minify: true
-    }),
     {
-      name: 'minify-inline-js',
+      name: 'minify-html',
+      apply: 'build',
       async closeBundle() {
-        const filePath = 'dist/index.html'
-        let html = await readFile(filePath, 'utf-8')
-        const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/)
-        if (scriptMatch) {
-          const minified = await minify(scriptMatch[1], { compress: true, mangle: true })
-          html = html.replace(scriptMatch[0], `<script>${minified.code}</script>`)
-          await writeFile(filePath, html)
+        const filePath = path.resolve(__dirname, 'dist/index.html')
+        try {
+          let html = await readFile(filePath, 'utf-8')
+          const minified = await minifyHTML(html, {
+            collapseWhitespace: true,
+            removeComments: true,
+            removeRedundantAttributes: true,
+            removeScriptTypeAttributes: true,
+            removeStyleLinkTypeAttributes: true,
+            useShortDoctype: true,
+            minifyCSS: true,
+            minifyJS: true
+          })
+          await writeFile(filePath, minified)
+        } catch (error) {
+          console.error('HTML minification failed:', error.message)
         }
       }
     }
-  ],
-  build: {
-    outDir: '../dist',
-    emptyOutDir: true
-  }
+  ]
 })
