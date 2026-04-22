@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>企业级二维码专家版 Pro V7 - 极致优化版</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='78'%3E🔳%3C/text%3E%3C/svg%3E">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script> -->
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
     <style>
         :root { 
@@ -17,42 +20,70 @@
             --text-main: #1f2937;
             --text-sub: #6b7280;
         }
+        html { -webkit-text-size-adjust: 100%; }
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
         
-        body { background: var(--bg); color: var(--text-main); margin: 0; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+        body { background: var(--bg); color: var(--text-main); margin: 0; padding: 16px; display: flex; justify-content: center; min-height: 100vh; }
 
         .app-container {
-            display: grid; grid-template-columns: 360px 1fr; gap: 30px;
+            display: grid; grid-template-columns: 348px 1fr; gap: 24px;
             width: 100%; max-width: 1180px;
             background: var(--panel); border-radius: 24px; 
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08); padding: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.08); padding: 24px;
             border: 1px solid rgba(255,255,255,0.5);
         }
 
         /* 左侧控制栏 */
-        .sidebar { display: flex; flex-direction: column; gap: 20px; border-right: 1px solid var(--border); padding-right: 30px; }
+        .sidebar { display: flex; flex-direction: column; gap: 14px; border-right: 1px solid var(--border); padding-right: 24px; }
         
-        .header { margin-bottom: 10px; }
-        .header h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: #111827; }
+        .header { margin-bottom: 2px; }
+        .header h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #111827; }
         .header .badge { background: var(--primary); color: white; padding: 2px 8px; border-radius: 6px; font-size: 12px; vertical-align: middle; margin-left: 6px; }
 
-        .group { background: #f9fafb; padding: 20px; border-radius: 16px; border: 1px solid var(--border); transition: border-color 0.2s; }
+        .group { background: #f9fafb; padding: 16px; border-radius: 14px; border: 1px solid var(--border); transition: border-color 0.2s; }
         .group:hover { border-color: #cbd5e1; }
         
-        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .label { font-size: 13px; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 0.5px; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .label { font-size: 12px; font-weight: 700; color: #374151; text-transform: uppercase; letter-spacing: 0.45px; }
+        .meta-note { font-size: 11px; color: #94a3b8; white-space: nowrap; }
         
-        /* 优化点：textarea 设置为可拉伸 */
         textarea {
-            width: 100%; height: 90px; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
-            font-size: 14px; resize: vertical; min-height: 60px; transition: 0.2s; background: white; line-height: 1.5;
+            width: 100%; height: 124px; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
+            font-size: 14px; resize: vertical; min-height: 96px; transition: 0.2s; background: white; line-height: 1.5;
         }
         textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(41, 121, 255, 0.1); }
+
+        .input-actions {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+        }
+        .input-action {
+            padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #ffffff;
+            color: #475569; font-size: 13px; font-weight: 700; box-shadow: none;
+        }
+        .input-action:hover:not(:disabled) {
+            background: #f8fafc; border-color: #cbd5e1; color: #0f172a; transform: translateY(-1px);
+        }
+        .input-action:disabled {
+            cursor: not-allowed; color: #94a3b8; background: #f8fafc; border-color: #e5e7eb; box-shadow: none;
+        }
+        .input-action-scan {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #ffffff; border-color: transparent;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+        }
+        .input-action-scan:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; border-color: transparent;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.18);
+        }
+        .input-action-hint {
+            min-height: 16px; margin-top: 8px; font-size: 11px; color: #94a3b8; line-height: 1.45;
+        }
+        .input-action-hint.is-error { color: var(--danger); }
+        .input-action-hint.is-success { color: #0f766e; }
 
         .progress-container { height: 4px; background: #e5e7eb; border-radius: 2px; margin-top: 8px; overflow: hidden; }
         #progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.3s ease-out; }
 
-        .row { display: flex; gap: 10px; margin-top: 10px; }
+        .row { display: flex; gap: 8px; margin-top: 8px; }
         .col { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 
         /* 优化点：调整 select 内边距和字体，防止中文超出 */
@@ -97,6 +128,59 @@
             color: var(--danger); z-index: 10; padding: 30px; text-align: center; border-radius: 20px;
         }
 
+        .scan-modal {
+            position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+            padding: 20px; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(10px);
+        }
+        .scan-modal.is-open { display: flex; }
+        .scan-sheet {
+            width: min(100%, 420px); padding: 16px; border-radius: 24px;
+            background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+        }
+        .scan-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px;
+        }
+        .scan-title {
+            margin: 0; font-size: 16px; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em;
+        }
+        .scan-subtitle {
+            margin: 4px 0 0; font-size: 12px; color: #94a3b8; line-height: 1.45;
+        }
+        .scan-close {
+            flex: none; width: 40px; height: 40px; padding: 0; border-radius: 999px;
+            background: rgba(148, 163, 184, 0.14); color: #f8fafc; box-shadow: none;
+        }
+        .scan-close:hover { background: rgba(148, 163, 184, 0.22); }
+        .scan-stage {
+            position: relative; overflow: hidden; aspect-ratio: 1; border-radius: 20px;
+            background: linear-gradient(180deg, #020617 0%, #111827 100%);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .scan-video {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .scan-frame {
+            position: absolute; inset: 14% 14%; border-radius: 24px;
+            border: 2px solid rgba(255,255,255,0.92); box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.28);
+            pointer-events: none;
+        }
+        .scan-frame::after {
+            content: ""; position: absolute; inset: 0; border-radius: inherit;
+            border: 1px solid rgba(41, 121, 255, 0.35);
+        }
+        .scan-status {
+            min-height: 18px; margin-top: 12px; font-size: 12px; line-height: 1.5; color: #cbd5e1;
+        }
+        .scan-actions {
+            display: flex; gap: 10px; margin-top: 14px;
+        }
+        .scan-alt-btn {
+            background: rgba(248, 250, 252, 0.08); color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.2);
+            box-shadow: none;
+        }
+        .scan-alt-btn:hover { background: rgba(248, 250, 252, 0.14); }
+
         .btn-group { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 480px; }
         button {
             flex: 1; padding: 14px 20px; border: none; border-radius: 12px; font-size: 14px; font-weight: 600;
@@ -114,7 +198,7 @@
         .btn-svg { background: #f97316; color: white; }
         .btn-svg:hover { background: #ea580c; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); }
         
-        .btn-reset { width: 100%; background: transparent; border: 1px dashed #cbd5e1; color: #94a3b8; margin-top: 15px; }
+        .btn-reset { width: 100%; background: transparent; border: 1px dashed #cbd5e1; color: #94a3b8; margin-top: 4px; padding: 12px 16px; }
         .btn-reset:hover { border-color: var(--danger); color: var(--danger); background: #fff5f5; }
         
         .file-upload-btn {
@@ -126,9 +210,17 @@
         .file-upload-btn input { position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; }
 
         @media (max-width: 900px) {
-            .app-container { grid-template-columns: 1fr; padding: 20px; gap: 40px; }
+            body { padding: 12px; }
+            .app-container { grid-template-columns: 1fr; padding: 18px; gap: 28px; }
             .sidebar { border-right: none; padding-right: 0; }
             #qr-wrapper { max-width: 100%; }
+            textarea,
+            select,
+            input[type="text"] { font-size: 16px; }
+            textarea { min-height: 148px; resize: none; }
+            .scan-modal { padding: 12px; }
+            .scan-sheet { width: 100%; padding: 14px; border-radius: 20px; }
+            .scan-frame { inset: 16% 10%; }
         }
     </style>
 </head>
@@ -138,7 +230,6 @@
     <div class="sidebar">
         <div class="header">
             <h2>QR Generator <span class="badge">PRO V7</span></h2>
-            <p style="margin:5px 0 0; color:var(--text-sub); font-size:13px;">企业级矢量二维码设计工具</p>
         </div>
         
         <div class="group">
@@ -146,12 +237,23 @@
                 <span class="label">内容输入</span>
                 <span id="char-info" style="font-size:11px; color:#94a3b8;">0 / 1000</span>
             </div>
-            <textarea id="input-text" placeholder="在此输入网址、文本或任意字符...">https://google.com</textarea>
+            <textarea id="input-text" placeholder="在此输入网址、文本或任意字符..."></textarea>
             <div class="progress-container"><div id="progress-bar"></div></div>
+            <div class="input-actions">
+                <button type="button" id="btn-scan" class="input-action input-action-scan">扫码</button>
+                <button type="button" id="btn-copy" class="input-action">复制</button>
+                <button type="button" id="btn-paste" class="input-action">粘贴</button>
+                <button type="button" id="btn-clear" class="input-action">清空</button>
+            </div>
+            <div id="input-action-hint" class="input-action-hint" aria-live="polite">扫码支持实时识别，也可从相册导入二维码图片</div>
+            <input type="file" id="scan-file" accept="image/*" capture="environment" hidden>
         </div>
 
         <div class="group">
-            <span class="label">外观风格</span>
+            <div class="label-row">
+                <span class="label">外观风格</span>
+                <span class="meta-note">样式与容错</span>
+            </div>
             <div class="row">
                 <div class="col">
                     <span style="font-size:11px; color:var(--text-sub)">样式模式</span>
@@ -195,7 +297,7 @@
         <div class="group">
             <div class="label-row">
                 <span class="label">视觉增强</span>
-                <span class="label" style="font-weight:400; color:#94a3b8; font-size:11px">支持 JPG/PNG</span>
+                <span class="meta-note">JPG / PNG</span>
             </div>
             <div class="row">
                 <div class="col">
@@ -214,8 +316,11 @@
         </div>
 
         <div class="group">
-            <span class="label">输出分辨率</span>
-            <select id="opt-res" onchange="debouncedRender()" style="margin-top:8px">
+            <div class="label-row">
+                <span class="label">输出分辨率</span>
+                <span class="meta-note">屏幕 / 印刷</span>
+            </div>
+            <select id="opt-res" onchange="debouncedRender()">
                 <option value="400">400px (屏幕用)</option>
                 <option value="800" selected>800px (常规印刷)</option>
                 <option value="1200">1200px (高清)</option>
@@ -248,6 +353,27 @@
     </div>
 </div>
 
+<div id="scan-modal" class="scan-modal" aria-hidden="true">
+    <div class="scan-sheet" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+        <div class="scan-head">
+            <div>
+                <h3 id="scan-title" class="scan-title">实时扫码</h3>
+                <p class="scan-subtitle">对准二维码后会自动识别并覆盖输入内容</p>
+            </div>
+            <button type="button" id="scan-close" class="scan-close" aria-label="关闭扫码">×</button>
+        </div>
+        <div class="scan-stage">
+            <video id="scan-video" class="scan-video" autoplay muted playsinline></video>
+            <div class="scan-frame"></div>
+        </div>
+        <div id="scan-status" class="scan-status" aria-live="polite">正在准备摄像头…</div>
+        <div class="scan-actions">
+            <button type="button" id="scan-album" class="scan-alt-btn">相册导入</button>
+            <button type="button" id="scan-cancel" class="scan-alt-btn">取消</button>
+        </div>
+    </div>
+</div>
+
 <script>
     const CONF_DEFAULT = { 
         style: 'square', 
@@ -256,10 +382,107 @@
         bg: '#ffffff', 
         res: '800' 
     };
+    const LIVE_SCAN_INTERVAL_MS = 220;
+    const LIVE_SCAN_MAX_ANALYSIS_SIZE = 720;
+    const QR_DECODER_UNAVAILABLE_ERROR = 'QR_DECODER_UNAVAILABLE';
+    const JSQR_FALLBACK_URLS = [
+        'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'
+    ];
 
     let state = { ...CONF_DEFAULT };
     let cache = { logo: null, logoUrl: null, bg: null, bgUrl: null };
     let renderTimer = null;
+    let jsQRLoadPromise = null;
+    let scanSession = {
+        active: false,
+        stream: null,
+        rafId: null,
+        lastScanAt: 0,
+        detector: null,
+        canvas: null,
+        ctx: null
+    };
+
+    function getInputTextEl() {
+        return document.getElementById('input-text');
+    }
+
+    function syncTextareaHeight() {
+        const textarea = getInputTextEl();
+        if (!window.matchMedia('(max-width: 900px)').matches) {
+            textarea.style.height = '';
+            return;
+        }
+
+        textarea.style.height = 'auto';
+        textarea.style.height = `${Math.max(textarea.scrollHeight, 148)}px`;
+    }
+
+    function setInputHint(message, tone = '') {
+        const hint = document.getElementById('input-action-hint');
+        hint.textContent = message;
+        hint.className = `input-action-hint${tone ? ` is-${tone}` : ''}`;
+    }
+
+    function setScanStatus(message) {
+        document.getElementById('scan-status').textContent = message;
+    }
+
+    function getJsQR() {
+        return typeof window.jsQR === 'function' ? window.jsQR : null;
+    }
+
+    function isDecoderUnavailableError(error) {
+        return error?.message === QR_DECODER_UNAVAILABLE_ERROR;
+    }
+
+    async function ensureJsQRLoaded() {
+        if (getJsQR()) return true;
+        if (jsQRLoadPromise) return jsQRLoadPromise;
+
+        jsQRLoadPromise = (async () => {
+            for (const url of JSQR_FALLBACK_URLS) {
+                try {
+                    await loadExternalScript(url);
+                    if (getJsQR()) return true;
+                } catch {}
+            }
+            return !!getJsQR();
+        })();
+
+        const loaded = await jsQRLoadPromise;
+        if (!loaded) jsQRLoadPromise = null;
+        return loaded;
+    }
+
+    function loadExternalScript(url) {
+        return new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = url;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => {
+                script.remove();
+                reject(new Error(`Script load failed: ${url}`));
+            };
+            document.head.appendChild(script);
+        });
+    }
+
+    function updateInputActions() {
+        const text = getInputTextEl().value;
+        document.getElementById('btn-copy').disabled = text.length === 0;
+        document.getElementById('btn-paste').disabled = text.length !== 0;
+        document.getElementById('btn-clear').disabled = text.length === 0;
+    }
+
+    function setInputText(value, message = '') {
+        getInputTextEl().value = value;
+        syncTextareaHeight();
+        updateInputActions();
+        render();
+        if (message) setInputHint(message, 'success');
+    }
 
     // 初始化
     function init() {
@@ -274,10 +497,33 @@
         applyStateToUI();
         
         // 事件绑定
-        document.getElementById('input-text').addEventListener('input', debouncedRender);
+        getInputTextEl().addEventListener('input', () => {
+            syncTextareaHeight();
+            updateInputActions();
+            setInputHint('扫码支持实时识别，也可从相册导入二维码图片');
+            debouncedRender();
+        });
         document.getElementById('file-logo').addEventListener('change', (e) => loadMedia(e, 'logo'));
         document.getElementById('file-bg').addEventListener('change', (e) => loadMedia(e, 'bg'));
+        document.getElementById('btn-scan').addEventListener('click', startScanFlow);
+        document.getElementById('btn-copy').addEventListener('click', copyInputText);
+        document.getElementById('btn-paste').addEventListener('click', pasteIntoInput);
+        document.getElementById('btn-clear').addEventListener('click', clearInputText);
+        document.getElementById('scan-file').addEventListener('change', handleScanFile);
+        document.getElementById('scan-close').addEventListener('click', closeLiveScanner);
+        document.getElementById('scan-cancel').addEventListener('click', closeLiveScanner);
+        document.getElementById('scan-album').addEventListener('click', () => {
+            closeLiveScanner();
+            document.getElementById('scan-file').click();
+        });
+        document.getElementById('scan-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'scan-modal') closeLiveScanner();
+        });
+        window.addEventListener('beforeunload', closeLiveScanner);
+        window.addEventListener('resize', syncTextareaHeight);
         
+        syncTextareaHeight();
+        updateInputActions();
         render(); // 首次立即渲染
     }
 
@@ -342,8 +588,259 @@
             
             applyStateToUI();
             localStorage.removeItem('qr_pro_v7_config');
+            updateInputActions();
+            setInputHint('扫码支持实时识别，也可从相册导入二维码图片');
             render();
         }
+    }
+
+    async function copyInputText() {
+        const text = getInputTextEl().value;
+        if (!text) return;
+        try {
+            await navigator.clipboard.writeText(text);
+            setInputHint('已复制当前内容', 'success');
+        } catch (error) {
+            console.warn(error);
+            setInputHint('复制失败：当前环境不支持剪贴板写入', 'error');
+        }
+    }
+
+    async function pasteIntoInput() {
+        if (getInputTextEl().value) return;
+        try {
+            const text = await navigator.clipboard.readText();
+            if (!text) {
+                setInputHint('剪贴板中没有可粘贴的文本', 'error');
+                return;
+            }
+            setInputText(text, '已覆盖填入剪贴板内容');
+        } catch (error) {
+            console.warn(error);
+            setInputHint('粘贴失败：当前环境不支持剪贴板读取', 'error');
+        }
+    }
+
+    function clearInputText() {
+        if (!getInputTextEl().value) return;
+        setInputText('', '已清空输入内容');
+    }
+
+    async function startScanFlow() {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            document.getElementById('scan-file').click();
+            return;
+        }
+
+        try {
+            await openLiveScanner();
+        } catch (error) {
+            console.warn(error);
+            setInputHint('无法打开实时扫码，请在弹层中改用相册导入', 'error');
+        }
+    }
+
+    async function openLiveScanner() {
+        closeLiveScanner();
+        document.getElementById('scan-modal').classList.add('is-open');
+        document.getElementById('scan-modal').setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        setScanStatus('正在准备摄像头…');
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1280 },
+                    height: { ideal: 1280 }
+                }
+            });
+
+            const video = document.getElementById('scan-video');
+            video.srcObject = stream;
+            await video.play();
+
+            scanSession.active = true;
+            scanSession.stream = stream;
+            scanSession.lastScanAt = 0;
+            scanSession.detector = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+            setScanStatus('将二维码置于框内，识别后会自动填入');
+            scanSession.rafId = requestAnimationFrame(scanVideoFrame);
+        } catch (error) {
+            stopLiveScannerSession();
+            setScanStatus('无法打开摄像头，请改用相册导入');
+            throw error;
+        }
+    }
+
+    function stopLiveScannerSession() {
+        if (scanSession.rafId) {
+            cancelAnimationFrame(scanSession.rafId);
+        }
+        if (scanSession.stream) {
+            scanSession.stream.getTracks().forEach((track) => track.stop());
+        }
+
+        scanSession.active = false;
+        scanSession.stream = null;
+        scanSession.rafId = null;
+        scanSession.lastScanAt = 0;
+        scanSession.detector = null;
+
+        const video = document.getElementById('scan-video');
+        if (video) {
+            video.pause();
+            video.srcObject = null;
+        }
+    }
+
+    function closeLiveScanner() {
+        stopLiveScannerSession();
+        document.getElementById('scan-modal').classList.remove('is-open');
+        document.getElementById('scan-modal').setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        setScanStatus('正在准备摄像头…');
+    }
+
+    async function scanVideoFrame() {
+        if (!scanSession.active) return;
+
+        const video = document.getElementById('scan-video');
+        if (video.readyState >= 2 && performance.now() - scanSession.lastScanAt >= LIVE_SCAN_INTERVAL_MS) {
+            scanSession.lastScanAt = performance.now();
+            try {
+                const text = await detectQRCodeFromSource(video, video.videoWidth, video.videoHeight);
+                if (text) {
+                    closeLiveScanner();
+                    setInputText(text, '扫码成功，已覆盖输入内容');
+                    return;
+                }
+            } catch (error) {
+                if (isDecoderUnavailableError(error)) {
+                    console.warn('live scan failed', error);
+                    stopLiveScannerSession();
+                    setScanStatus('当前环境缺少二维码解析能力，请改用支持扫码的浏览器');
+                    setInputHint('扫码失败：当前环境缺少二维码解析能力', 'error');
+                    return;
+                }
+
+                console.warn('live scan failed', error);
+                setScanStatus('扫码中断，请改用相册导入或重试');
+            }
+        }
+
+        if (!scanSession.active) return;
+        scanSession.rafId = requestAnimationFrame(scanVideoFrame);
+    }
+
+    async function handleScanFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        setInputHint('正在识别二维码…');
+        try {
+            const text = await decodeQRCodeFromFile(file);
+            if (!text) {
+                setInputHint('未识别到二维码内容，请更换更清晰的图片', 'error');
+                return;
+            }
+            setInputText(text, '扫码成功，已覆盖输入内容');
+        } catch (error) {
+            console.warn(error);
+            setInputHint(
+                isDecoderUnavailableError(error)
+                    ? '扫码失败：当前环境缺少二维码解析能力'
+                    : '扫码失败：无法解析这张图片',
+                'error'
+            );
+        } finally {
+            e.target.value = '';
+        }
+    }
+
+    async function decodeQRCodeFromFile(file) {
+        const bitmap = await loadScanSource(file);
+        return detectQRCodeFromSource(bitmap, bitmap.width, bitmap.height);
+    }
+
+    async function loadScanSource(file) {
+        if ('createImageBitmap' in window) {
+            try {
+                return await createImageBitmap(file);
+            } catch (error) {
+                console.warn('createImageBitmap failed', error);
+            }
+        }
+
+        const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(reader.error || new Error('File read failed'));
+            reader.readAsDataURL(file);
+        });
+
+        return await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Image load failed'));
+            img.src = dataUrl;
+        });
+    }
+
+    async function detectQRCodeFromSource(source, width, height) {
+        const hasBarcodeDetector = 'BarcodeDetector' in window;
+
+        if (scanSession.detector) {
+            try {
+                const codes = await scanSession.detector.detect(source);
+                if (codes[0]?.rawValue) return codes[0].rawValue;
+            } catch (error) {
+                console.warn('BarcodeDetector detect failed', error);
+            }
+        } else if (hasBarcodeDetector) {
+            try {
+                const detector = new BarcodeDetector({ formats: ['qr_code'] });
+                const codes = await detector.detect(source);
+                if (codes[0]?.rawValue) return codes[0].rawValue;
+            } catch (error) {
+                console.warn('BarcodeDetector detect failed', error);
+            }
+        }
+
+        let jsQRDecoder = getJsQR();
+        if (!jsQRDecoder && !hasBarcodeDetector) {
+            await ensureJsQRLoaded();
+            jsQRDecoder = getJsQR();
+        }
+
+        if (!jsQRDecoder) {
+            if (hasBarcodeDetector) return '';
+            throw new Error(QR_DECODER_UNAVAILABLE_ERROR);
+        }
+
+        const { canvas, ctx } = getScanCanvasContext();
+        const longestEdge = Math.max(width, height);
+        const scale = longestEdge > LIVE_SCAN_MAX_ANALYSIS_SIZE ? LIVE_SCAN_MAX_ANALYSIS_SIZE / longestEdge : 1;
+        const targetWidth = Math.max(1, Math.round(width * scale));
+        const targetHeight = Math.max(1, Math.round(height * scale));
+
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        ctx.drawImage(source, 0, 0, targetWidth, targetHeight);
+
+        const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+        const result = jsQRDecoder(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: 'attemptBoth'
+        });
+        return result?.data || '';
+    }
+
+    function getScanCanvasContext() {
+        if (!scanSession.canvas) {
+            scanSession.canvas = document.createElement('canvas');
+            scanSession.ctx = scanSession.canvas.getContext('2d', { willReadFrequently: true });
+        }
+        return { canvas: scanSession.canvas, ctx: scanSession.ctx };
     }
 
     // 媒体加载
@@ -370,13 +867,14 @@
 
     // 核心渲染逻辑
     function render() {
-        const text = document.getElementById('input-text').value || " ";
+        const rawText = getInputTextEl().value;
+        const text = rawText || " ";
         const countBox = document.getElementById('char-info');
         const bar = document.getElementById('progress-bar');
         const errorUI = document.getElementById('error-panel');
 
-        countBox.innerText = `${text.length} / 1000`;
-        bar.style.width = Math.min((text.length / 1000) * 100, 100) + "%";
+        countBox.innerText = `${rawText.length} / 1000`;
+        bar.style.width = Math.min((rawText.length / 1000) * 100, 100) + "%";
 
         try {
             // UTF-8 编码修复
@@ -551,9 +1049,11 @@
         
         const blob = new Blob([svg], {type: 'image/svg+xml'});
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
+        const objectUrl = URL.createObjectURL(blob);
+        link.href = objectUrl;
         link.download = `qrcode_vector_${Date.now()}.svg`;
         link.click();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
     }
 
     init();
