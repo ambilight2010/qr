@@ -1,7 +1,10 @@
 import { defineConfig } from 'vite'
 import { readFile, writeFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { minify as minifyHTML } from 'html-minifier-terser'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   base: './',
