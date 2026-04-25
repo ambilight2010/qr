@@ -249,10 +249,25 @@ function loadMedia(e, type) {
     reader.readAsDataURL(file)
 }
 
-// Async scanner loader
+// Scanner loader with BarcodeDetector fallback
+async function scanFileWithDetector(file) {
+    if ('BarcodeDetector' in window) {
+        try {
+            const detector = new BarcodeDetector({ formats: ['qr_code'] });
+            const bitmap = await createImageBitmap(file);
+            const codes = await detector.detect(bitmap);
+            if (codes.length > 0) return codes[0].rawValue;
+        } catch (e) { console.warn('BarcodeDetector failed, fallback to html5-qrcode', e); }
+    }
+
+    const { Html5Qrcode } = await import('html5-qrcode');
+    const scanner = new Html5Qrcode("reader-container");
+    return await scanner.scanFile(file, true);
+}
+
 async function getScannerInstance(elementId) {
-    const { Html5Qrcode } = await import('html5-qrcode')
-    return new Html5Qrcode(elementId)
+    const { Html5Qrcode } = await import('html5-qrcode');
+    return new Html5Qrcode(elementId);
 }
 
 // QR Scanning with html5-qrcode
@@ -314,9 +329,8 @@ async function handleScanFile(e) {
     if (!file) return
     setInputHint('正在解析中…')
     
-    const scanner = await getScannerInstance("reader-container")
     try {
-        const result = await scanner.scanFile(file, true)
+        const result = await scanFileWithDetector(file)
         setInputText(result, '解析成功')
     } catch (error) {
         console.error(error)
